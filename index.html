@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钟思艳 | 个人名片</title>
+    <style>
+        :root {
+            /* 雾青 + 柔灰 低饱和自然系 */
+            --bg-body: #F2F5F4;         
+            --mist-blue: #8BA8A9;       
+            --mist-blue-dark: #546E6F;  
+            --text-main: #2F3E3E;       
+            --text-sub: #708282;        
+            --border-color: #8BA8A9;    
+            --modal-overlay: rgba(242, 245, 244, 0.95);
+            
+            /* 柔和圆角定义 */
+            --radius-large: 24px;       
+            --radius-small: 16px;       
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        /* 顶部进度条 */
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--mist-blue);
+            z-index: 1000;
+            width: 0%;
+        }
+
+        .scrolling-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 45px;
+        }
+
+        /* 板块容器设计 */
+        .section-container {
+            border-top: 1.5px solid var(--border-color);
+            padding-top: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.7s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        .section-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-header {
+            margin-bottom: 20px;
+        }
+
+        .index-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--mist-blue);
+            letter-spacing: 3px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* 核心方块组件 */
+        .interactive-box {
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-large);
+            padding: 22px;
+            background: #ffffff;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            font-size: 14.5px;
+            line-height: 1.8;
+            text-align: justify;
+            box-shadow: 0 4px 12px rgba(139, 168, 169, 0.05);
+        }
+
+        .interactive-box:active, .interactive-box.active {
+            background: var(--mist-blue-dark);
+            color: #ffffff;
+            border-color: var(--mist-blue-dark);
+        }
+
+        /* 形象区 */
+        .hero-section {
+            text-align: center;
+            padding-bottom: 10px;
+        }
+
+        .avatar-container {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            padding: 5px;
+            border: 1.5px solid var(--border-color);
+            background: #fff;
+        }
+
+        .avatar-circle {
+            width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+        }
+
+        .avatar-img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        .user-name {
+            font-size: 34px; font-weight: 900; letter-spacing: 3px; margin-bottom: 12px;
+        }
+
+        .flog-tag {
+            font-size: 13px; color: var(--mist-blue); font-weight: 600; letter-spacing: 4px;
+        }
+
+        /* 项目方块设计 */
+        .project-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        }
+
+        .project-item {
+            aspect-ratio: 1; 
+            background: #ffffff; 
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-small); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            color: var(--text-main); 
+            cursor: pointer; 
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            padding: 10px;
+        }
+
+        .project-item:active, .project-item.active {
+            background: var(--mist-blue-dark);
+            color: #ffffff;
+            border-color: var(--mist-blue-dark);
+        }
+
+        .project-item span { font-size: 22px; margin-bottom: 8px; }
+        .project-item label { font-size: 11px; font-weight: 700; cursor: pointer; }
+
+        /* 联系方式组件 */
+        .float-button {
+            background: #ffffff; border: 1.5px solid var(--border-color); 
+            padding: 18px 20px; border-radius: var(--radius-small); display: flex; 
+            align-items: center; justify-content: space-between; cursor: pointer; 
+            width: 100%; margin-top: 12px; transition: all 0.2s ease; text-decoration: none;
+        }
+        .float-button:active { background: var(--mist-blue-dark); color: #fff; border-color: var(--mist-blue-dark); }
+        .float-button:active span { color: #fff !important; }
+        .float-button span:first-child { font-size: 10px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; }
+        .float-button span:last-child { font-size: 14px; font-weight: 800; color: var(--text-main); }
+
+        /* 弹窗系统 */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: var(--modal-overlay); display: none; align-items: center; 
+            justify-content: center; z-index: 2000; padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-card {
+            background: #ffffff; width: 100%; max-width: 440px; padding: 40px; 
+            position: relative; border: 1.5px solid var(--mist-blue); 
+            border-radius: var(--radius-large);
+            animation: modalIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+
+        @keyframes modalIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .close-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; cursor: pointer; color: var(--mist-blue); font-size: 26px; font-weight: bold; z-index: 10; }
+
+        /* 画廊展示样式 */
+        .notes-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .note-img-wrapper {
+            width: 100%;
+            aspect-ratio: 3/4;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #f9f9f9;
+        }
+        .note-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .note-img:hover { transform: scale(1.05); }
+
+        /* 自媒体分类内图片样式 */
+        .media-image-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .media-preview-img {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+
+        /* 内容组件样式 */
+        .book-section { margin-top: 24px; border-left: 2px solid var(--mist-blue); padding-left: 20px; margin-bottom: 24px; }
+        .book-cat-title { font-size: 11px; font-weight: 800; margin-bottom: 12px; text-transform: uppercase; color: var(--mist-blue); }
+        .book-flex { display: flex; flex-wrap: wrap; gap: 10px; }
+        .book-tag { padding: 7px 14px; background: white; border: 1.5px solid var(--border-color); font-size: 12.5px; cursor: pointer; transition: 0.2s; border-radius: 8px; }
+        .book-tag:hover { background: var(--mist-blue); color: #fff; border-color: var(--mist-blue); }
+
+        .thanks-inner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .thanks-item-btn { 
+            padding: 16px 10px; 
+            border: 1.5px solid var(--border-color); 
+            background: #fff; 
+            font-size: 12.5px; 
+            font-weight: 700; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.3s;
+            border-radius: 12px;
+            color: var(--text-main);
+        }
+        .thanks-item-btn:hover { border-color: var(--mist-blue-dark); background: #fafafa; transform: scale(1.02); }
+
+        .btn-action { display: block; width: 100%; padding: 15px; background: var(--mist-blue); color: #fff; text-align: center; text-decoration: none; margin-top: 15px; font-size: 13px; font-weight: 800; border: none; cursor: pointer; letter-spacing: 1px; border-radius: 12px; transition: 0.3s; }
+        .btn-action:hover { background: var(--mist-blue-dark); }
+        
+        .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: var(--mist-blue-dark); color: #fff; padding: 16px 28px; font-size: 13.5px; z-index: 3000; display: none; text-align: center; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); line-height: 1.6; max-width: 320px; }
+
+        footer { margin-top: 100px; text-align: center; color: var(--mist-blue); font-size: 10px; letter-spacing: 5px; border-top: 1px solid var(--border-color); padding-top: 30px; width: 100%; max-width: 480px; text-transform: uppercase; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="scroll-indicator" id="progress"></div>
+
+    <div class="scrolling-container">
+        <!-- 形象 -->
+        <section class="hero-section">
+            <div class="avatar-container">
+                <div class="avatar-circle">
+                    <img src="头像2.png" alt="ZSY" class="avatar-img" onerror="this.parentElement.innerHTML='钟'">
+                </div>
+            </div>
+            <h1 class="user-name">钟思艳</h1>
+            <p class="flog-tag">心怀热忱 / 步履不停</p>
+        </section>
+
+        <!-- 01 关于我 -->
+        <section class="section-container visible">
+            <div class="section-header">
+                <span class="index-tag">01 / INTRODUCTION</span>
+                <h2 class="section-title">About Me</h2>
+            </div>
+            <div class="interactive-box" onclick="toggleActive(this)">
+                遵义师院化学大一在读。爱阅读，做自媒体，也在学AI，用文字和技术慢慢往前走。
+            </div>
+        </section>
+
+        <!-- 02 项目经历 -->
+        <section class="section-container">
+            <div class="section-header">
+                <span class="index-tag">02 / ENDEAVORS</span>
+                <h2 class="section-title">Projects</h2>
+            </div>
+            <div class="project-grid">
+                <button class="project-item" onclick="openModal('ai')">
+                    <span>🌐</span><label>AI探索</label>
+                </button>
+                <button class="project-item" onclick="openModal('read')">
+                    <span>📚</span><label>阅读分享</label>
+                </button>
+                <button class="project-item" onclick="openModal('media')">
+                    <span>✍️</span><label>自媒体创作</label>
+                </button>
+            </div>
+        </section>
+
+        <!-- 03 教育背景 -->
+        <section class="section-container">
+            <div class="section-header">
+                <span class="index-tag">03 / ACADEMIC</span>
+                <h2 class="section-title">Education</h2>
+            </div>
+            <div class="interactive-box" onclick="toggleActive(this)">
+                <p style="font-weight: 800; font-size: 16.5px; margin-bottom: 5px;">遵义师范学院</p>
+                <p style="font-size: 13.5px; margin-bottom: 12px; opacity: 0.9;">本科 · 化学专业 (2025 - PRESENT)</p>
+                <p style="font-size: 11px; letter-spacing: 2px; font-weight: 700;">GPA 3.51 / 4.0</p>
+            </div>
+        </section>
+
+        <!-- 04 联系方式 -->
+        <section class="section-container">
+            <div class="section-header">
+                <span class="index-tag">04 / CONNECT</span>
+                <h2 class="section-title">Contact</h2>
+            </div>
+            <a href="tel:19585722709" class="float-button">
+                <span>MOBILE</span>
+                <span>19585722709</span>
+            </a>
+            <div class="float-button" onclick="toggleActive(this)">
+                <span>WECHAT</span>
+                <span>z880640</span>
+            </div>
+            <a href="mailto:19585722709@163.com" class="float-button">
+                <span>EMAIL</span>
+                <span>19585722709@163.com</span>
+            </a>
+        </section>
+
+        <!-- 05 特别鸣谢 -->
+        <section class="section-container">
+            <div class="section-header">
+                <span class="index-tag">05 / ACKNOWLEDGMENT</span>
+                <h2 class="section-title">Thanks</h2>
+            </div>
+            <div class="interactive-box" style="text-align: center; font-weight: 800; letter-spacing: 1px; color: var(--mist-blue);" onclick="openModal('thanks')">
+                VIEW SPECIAL THANKS / 特别鸣谢
+            </div>
+        </section>
+    </div>
+
+    <!-- 弹窗层 -->
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div id="modal-header" style="font-size: 18px; font-weight: 900; margin-bottom: 25px; border-bottom: 1.5px solid var(--mist-blue); padding-bottom: 12px; color: var(--mist-blue); letter-spacing: 1px;"></div>
+            <div id="modal-body" style="max-height: 65vh; overflow-y: auto; color: var(--text-main);"></div>
+        </div>
+    </div>
+
+    <!-- 提示 -->
+    <div id="toast" class="toast" onclick="this.style.display='none'"></div>
+
+    <footer>&copy; 2026 ZHONG SIYAN / RATIONAL & GENTLE</footer>
+
+    <script>
+        function toggleActive(el) {
+            el.classList.add('active');
+            setTimeout(() => el.classList.remove('active'), 2500);
+        }
+
+        const bookData = {
+            "海绵阅读法": "掌握高效阅读逻辑，建立属于自己的读书体系。",
+            "五种时间": "重新划分时间结构，构建稳定有序的生活节奏。",
+            "认知觉醒": "挖掘自我成长底层逻辑，打破内耗与思维局限。",
+            "人生效率手册": "搭建系统化自律方案，提升日常行动力。",
+            "精力管理手册": "学会科学管理精力，告别疲惫与低效。",
+            "番茄工作法": "用短周期专注法，轻松克服拖延。",
+            "吃掉那只青蛙": "优先攻克重要事项，提升做事优先级思维。",
+            "奇特的一生": "借鉴时间记录法，认真对待每一段时光。",
+            "时间贫困": "缓解时间焦虑，找回生活掌控感。",
+            "睡眠革命": "优化睡眠习惯，用休息支撑高效生活。",
+            "规划最好的一年": "用科学步骤拆解目标，稳步实现年度成长。",
+            "斯坦福大学人生规划课": "以设计思维，规划未来人生方向。",
+            "怦然心动的人生整理魔法": "由收纳梳理生活，收获清爽心境。",
+            "了凡四训": "以传统国学智慧，修身修心，修正人生轨迹。",
+            "请停止无效社交": "精简人际圈子，拒绝无意义内耗。",
+            "如何结交比你更优秀的人": "建立高质量人脉，学会温和社交。",
+            "别独自用餐": "理解社交本质，搭建长久良性关系。",
+            "优势谈判": "学习沟通博弈思维，理性表达、从容处事。",
+            "被讨厌的勇气": "学会课题分离，接纳自我、活得松弛。",
+            "不抱怨的世界": "戒掉消极抱怨，用正向心态面对生活。",
+            "每一天梦想练习": "在平凡日常坚持积累，慢慢靠近理想。",
+            "当下的力量": "专注当下感受，稳定情绪内核，减少精神内耗。",
+            "真需求": "看透问题本质，摆脱盲目跟风与无效努力。",
+            "能力陷阱": "跳出舒适圈，突破固有模式实现进阶。",
+            "断舍离": "清理多余杂念与杂物，简化生活、轻装上阵。",
+            "框架的胜利": "搭建稳定思维框架，提升判断与决策能力。",
+            "纳瓦尔宝典": "理解财富、复利与自我价值的底层逻辑。",
+            "乌合之众": "洞悉群体心理，保持独立思考与清醒认知。",
+            "巴拉巴西成功定律": "理性看待成功规律，客观规划成长路径。",
+            "人间惊鸿客": "邂逅古代文人风骨，感受浪漫国风。",
+            "落花逢知己": "品读古人知己情谊，温柔治愈人心。",
+            "曾国藩传": "看见普通人的自律与隐忍，习得踏实成长力量。",
+            "苏东坡新传": "体悟豁达人生态度，学会与生活和解。",
+            "轻断食": "调整饮食作息，维持身心轻盈健康状态。",
+            "流金岁月": "品读女性成长与陪伴，理解现实与温柔。",
+            "粟裕战争回忆录": "学习冷静判断与全局思考的处事思维。",
+            "毛泽东选集": "培养辩证思维，建立宏观看待事物的视野。"
+        };
+
+        const thanksContent = {
+            "保研": "分享推免政策解读、名校夏令营经验及面试复试技巧。",
+            "考研": "提供全专业备考规划、复试指导及优质研友资源。",
+            "转专业": "分享跨专业笔面试攻略、绩点要求及突围心得。",
+            "进大厂高阶路子": "涵盖核心内推渠道、简历润色及技术大厂全流程面经。",
+            "差专业逆袭": "聚焦冷门专业出路探索、跨行跃迁及职业规划建议。",
+            "大学竞赛": "汇集国赛级团队，提供实战带教、资源链接与获奖经验。",
+            "口播": "分享读书分享类短视频的文案拆解、情绪表达与录制经验。",
+            "公众号": "专注深度文字排版、内容架构设计与个人成长复盘记录。"
+        };
+
+        const pages = {
+            ai: {
+                title: "🌐 AI EXPLORER / AI探索者",
+                body: `<p style="font-weight:700; margin-bottom:12px;">实践与落地</p>
+                       <p style="color:var(--text-sub);">热爱探索AI工具，在实践中创造属于自己的小作品。本个人网站借助 Gemini 辅助设计完成，同时利用百度秒哒开发任务计时工具「摸鱼终结者」。持续尝试新技术，用AI赋能学习与生活。</p>
+                       <a href="https://www.miaoda.cn/apps/app-b6nbtx7xliwx" target="_blank" class="btn-action">EXPERIENCE PROJECT / 体验项目</a>`
+            },
+            read: {
+                title: "📚 READING LOG / 阅读分享者",
+                body: `<p style="font-weight:700; margin-bottom:12px;">沉淀与精进</p>
+                       <p style="color:var(--text-sub);">以书为伴，向内沉淀，在阅读中慢慢完善自我。坚持长期阅读，持续精进。</p>
+                       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;">
+                           <button onclick="showShelf()" class="btn-action" style="background:var(--mist-blue-dark); margin-top:0;">VIEW BOOKLIST / 查看书单</button>
+                           <button onclick="showNotes()" class="btn-action" style="background:#fff; color:var(--mist-blue); border:1.5px solid var(--mist-blue); margin-top:0;">VIEW NOTES / 查看笔记</button>
+                       </div>`
+            },
+            media: {
+                title: "✍️ CREATOR / 自媒体创作",
+                body: `<p style="font-weight:700; margin-bottom:12px;">记录与陪伴</p>
+                       <p style="color:var(--text-sub);">读书陪伴成长型个人IP，同时在多平台尝试内容创作。分享阅读心得与真实的大学生活。</p>
+                       <div style="display:flex; flex-direction:column; gap:20px; margin-top:20px;">
+                           <div class="interactive-box" style="padding:15px;" onclick="showThanksToast('口播')">
+                               <p style="font-weight:800; margin-bottom:10px;">🎙️ 口播内容</p>
+                               <div class="media-image-row">
+                                   <img src="自媒体1.png" class="media-preview-img" onerror="this.src='https://via.placeholder.com/150?text=Media+1'">
+                                   <img src="自媒体2.png" class="media-preview-img" onerror="this.src='https://via.placeholder.com/150?text=Media+2'">
+                               </div>
+                           </div>
+                           <div class="interactive-box" style="padding:15px;" onclick="showThanksToast('公众号')">
+                               <p style="font-weight:800; margin-bottom:10px;">📄 公众号专栏</p>
+                               <div class="media-image-row">
+                                   <img src="公众号1.png" class="media-preview-img" onerror="this.src='https://via.placeholder.com/150?text=OA+1'">
+                                   <img src="公众号2.png" class="media-preview-img" onerror="this.src='https://via.placeholder.com/150?text=OA+2'">
+                               </div>
+                           </div>
+                       </div>`
+            },
+            thanks: {
+                title: "🚀 SPECIAL THANKS / 特别鸣谢",
+                body: `<p style="font-weight: 800; margin-bottom:12px; font-size:16px; color:var(--text-main);">浪尖儿社区</p>
+                       <p style="font-size:13.5px; color:var(--text-sub); line-height:1.6;">社区目前：10000+全国各高校精英人脉，学长学姐不定期分享以下主题：</p>
+                       <div class="thanks-inner-grid">
+                           <div class="thanks-item-btn" onclick="showThanksToast('保研')">保研</div>
+                           <div class="thanks-item-btn" onclick="showThanksToast('考研')">考研</div>
+                           <div class="thanks-item-btn" onclick="showThanksToast('转专业')">转专业</div>
+                           <div class="thanks-item-btn" onclick="showThanksToast('进大厂高阶路子')">进大厂高阶路子</div>
+                           <div class="thanks-item-btn" onclick="showThanksToast('差专业逆袭')">差专业逆袭</div>
+                           <div class="thanks-item-btn" onclick="showThanksToast('大学竞赛')">大学竞赛</div>
+                       </div>`
+            }
+        };
+
+        function openModal(key) {
+            const data = pages[key];
+            document.getElementById('modal-header').innerText = data.title;
+            document.getElementById('modal-body').innerHTML = data.body;
+            document.getElementById('modal-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showShelf() {
+            const body = document.getElementById('modal-body');
+            let html = `<p style="font-size:11px; color:var(--mist-blue); margin-bottom:15px; text-align:center;">CLICK A TITLE FOR SUMMARY</p>`;
+            const cats = {
+                "高效方法": ["海绵阅读法", "五种时间", "认知觉醒"],
+                "时间精力": ["人生效率手册", "精力管理手册", "番茄工作法", "吃掉那只青蛙", "奇特的一生", "时间贫困", "睡眠革命"],
+                "规划设计": ["规划最好的一年", "斯坦福大学人生规划课", "了凡四训"],
+                "心态修行": ["被讨厌的勇气", "不抱怨的世界", "每一天梦想练习", "当下的力量", "真需求", "能力陷阱", "断舍离"],
+                "认知思维": ["框架的胜利", "纳瓦尔宝典", "乌合之众", "巴拉巴西成功定律"],
+                "文学人文": ["人间惊鸿客", "落花逢知己", "曾国藩传", "苏东坡新传", "轻断食", "流金岁月", "粟裕战争回忆录", "毛泽东选集"]
+            };
+            for(let cat in cats) {
+                html += `<div class="book-section">
+                    <div class="book-cat-title">${cat}</div>
+                    <div class="book-flex">${cats[cat].map(b => `<span class="book-tag" onclick="showToast('${b}')">${b}</span>`).join('')}</div>
+                </div>`;
+            }
+            body.innerHTML = html + `<button class="btn-action" style="background:var(--bg-body); color:var(--mist-blue);" onclick="resetRead()">BACK / 返回</button>`;
+        }
+
+        // 新增：显示 6 张笔记图片
+        function showNotes() {
+            const body = document.getElementById('modal-body');
+            let html = `<p style="font-size:11px; color:var(--mist-blue); text-align:center;">READING NOTES GALLERY / 笔记回顾</p>`;
+            html += `<div class="notes-gallery">`;
+            for(let i=1; i<=6; i++) {
+                html += `<div class="note-img-wrapper">
+                            <img src="阅读${i}.png" class="note-img" onerror="this.src='https://via.placeholder.com/150x200?text=Note+${i}'">
+                         </div>`;
+            }
+            html += `</div>`;
+            body.innerHTML = html + `<button class="btn-action" style="background:var(--bg-body); color:var(--mist-blue);" onclick="resetRead()">BACK / 返回</button>`;
+        }
+
+        function showToast(name) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<strong>《${name}》</strong><br>${bookData[name] || '暂无简介'}`;
+            toast.style.display = 'block';
+            if(window.timer) clearTimeout(window.timer);
+            window.timer = setTimeout(() => toast.style.display='none', 4500);
+        }
+
+        function showThanksToast(topic) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<strong>${topic}</strong><br>${thanksContent[topic]}`;
+            toast.style.display = 'block';
+            if(window.timer) clearTimeout(window.timer);
+            window.timer = setTimeout(() => toast.style.display='none', 4500);
+        }
+
+        function resetRead() {
+            document.getElementById('modal-body').innerHTML = pages.read.body;
+        }
+
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("progress").style.width = (winScroll / height) * 100 + "%";
+            document.querySelectorAll('.section-container').forEach(card => {
+                if(card.getBoundingClientRect().top <= (window.innerHeight * 0.9)) card.classList.add('visible');
+            });
+        };
+        window.onload = () => { document.querySelectorAll('.section-container')[0].classList.add('visible'); };
+    </script>
+</body>
+</html>
